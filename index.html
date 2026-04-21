@@ -270,7 +270,7 @@
                             { x: 1150, y: 160, collected: false },
                             { x: 1350, y: 210, collected: false },
                             { x: 1500, y: 260, collected: false },
-                            { x: 1700, y: 460, collected: false },
+                            { x: 1800, y: 460, collected: false },
                         ]
                     },
                     {
@@ -503,13 +503,7 @@
                     direction: 1
                 }));
                 
-                this.coins = level.coins.map(c => ({
-                    ...c,
-                    x: c.x,
-                    y: c.y,
-                    radius: 12,
-                    animOffset: Math.random() * Math.PI * 2
-                }));
+                this.coins = this.validateAndFilterCoins(level.coins, this.platforms);
                 
                 this.goal = {...level.goal};
                 this.particles = [];
@@ -758,6 +752,74 @@
                 }
                 
                 return validObstacles;
+            }
+            
+            validateAndFilterCoins(coins, platforms) {
+                const validCoins = [];
+                const radius = 12;
+                
+                for (const coin of coins) {
+                    let isValid = false;
+                    let bestPlatform = null;
+                    
+                    const coinCenterX = coin.x + radius;
+                    const coinCenterY = coin.y + radius;
+                    
+                    for (const platform of platforms) {
+                        const platformLeft = platform.x;
+                        const platformRight = platform.x + platform.width;
+                        const platformTop = platform.y;
+                        
+                        if (coinCenterX >= platformLeft && coinCenterX <= platformRight) {
+                            const distance = platformTop - coinCenterY;
+                            
+                            if (distance >= 20 && distance <= 100) {
+                                isValid = true;
+                                bestPlatform = platform;
+                                break;
+                            }
+                        }
+                    }
+                    
+                    if (isValid && bestPlatform) {
+                        validCoins.push({
+                            ...coin,
+                            x: coin.x,
+                            y: coin.y,
+                            radius: radius,
+                            animOffset: Math.random() * Math.PI * 2,
+                            collected: false
+                        });
+                    } else {
+                        for (const platform of platforms) {
+                            const platformLeft = platform.x;
+                            const platformRight = platform.x + platform.width;
+                            const platformTop = platform.y;
+                            
+                            const coinLeft = coin.x;
+                            const coinRight = coin.x + radius * 2;
+                            
+                            if (coinRight > platformLeft && coinLeft < platformRight) {
+                                if (coin.y < platformTop) {
+                                    const newX = platformLeft + (platform.width - radius * 2) / 2;
+                                    const newY = platformTop - 40;
+                                    
+                                    validCoins.push({
+                                        x: newX,
+                                        y: newY,
+                                        radius: radius,
+                                        animOffset: Math.random() * Math.PI * 2,
+                                        collected: false
+                                    });
+                                    isValid = true;
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                }
+                
+                return validCoins;
             }
             
             getPlatformForEnemy(enemy) {

@@ -904,18 +904,20 @@
                 
                 this.renderBackground();
                 
-                this.ctx.save();
-                this.ctx.translate(-this.cameraX, 0);
-                
-                this.renderPlatforms();
-                this.renderObstacles();
-                this.renderCoins();
-                this.renderEnemies();
-                this.renderGoal();
-                this.renderPlayer();
-                this.renderParticles();
-                
-                this.ctx.restore();
+                if (this.gameState !== 'menu' && this.goal !== null) {
+                    this.ctx.save();
+                    this.ctx.translate(-this.cameraX, 0);
+                    
+                    this.renderPlatforms();
+                    this.renderObstacles();
+                    this.renderCoins();
+                    this.renderEnemies();
+                    this.renderGoal();
+                    this.renderPlayer();
+                    this.renderParticles();
+                    
+                    this.ctx.restore();
+                }
             }
             
             renderBackground() {

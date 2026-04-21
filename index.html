@@ -308,11 +308,16 @@
                         ],
                         obstacles: [
                             { x: 300, y: 330, width: 30, height: 20, type: 'spike' },
-                            { x: 550, y: 280, width: 30, height: 20, type: 'spike' },
-                            { x: 850, y: 180, width: 30, height: 20, type: 'spike' },
-                            { x: 1150, y: 330, width: 30, height: 20, type: 'spike' },
-                            { x: 1450, y: 280, width: 30, height: 20, type: 'spike' },
-                            { x: 1750, y: 180, width: 30, height: 20, type: 'spike' },
+                            { x: 450, y: 280, width: 30, height: 20, type: 'spike' },
+                            { x: 600, y: 230, width: 30, height: 20, type: 'spike' },
+                            { x: 760, y: 180, width: 30, height: 20, type: 'spike' },
+                            { x: 900, y: 230, width: 30, height: 20, type: 'spike' },
+                            { x: 1050, y: 280, width: 30, height: 20, type: 'spike' },
+                            { x: 1230, y: 330, width: 30, height: 20, type: 'spike' },
+                            { x: 1380, y: 280, width: 30, height: 20, type: 'spike' },
+                            { x: 1520, y: 230, width: 30, height: 20, type: 'spike' },
+                            { x: 1700, y: 180, width: 30, height: 20, type: 'spike' },
+                            { x: 1860, y: 230, width: 30, height: 20, type: 'spike' },
                             { x: 2000, y: 280, width: 30, height: 20, type: 'spike' },
                         ],
                         enemies: [
@@ -490,7 +495,7 @@
                 
                 this.platforms = [...level.platforms];
                 
-                this.obstacles = level.obstacles.map(o => ({...o}));
+                this.obstacles = this.validateAndFilterObstacles(level.obstacles, this.platforms);
                 
                 this.enemies = level.enemies.map(e => ({
                     ...e,
@@ -704,6 +709,55 @@
                 if (player.y > this.canvas.height + 100) {
                     this.gameOver('掉落深渊！');
                 }
+            }
+            
+            validateAndFilterObstacles(obstacles, platforms) {
+                const groundPlatforms = platforms.filter(p => p.type === 'ground');
+                const validObstacles = [];
+                
+                for (const obstacle of obstacles) {
+                    let isValid = false;
+                    let bestPlatform = null;
+                    
+                    for (const platform of groundPlatforms) {
+                        const obstacleTop = obstacle.y;
+                        const obstacleBottom = obstacle.y + obstacle.height;
+                        const platformTop = platform.y;
+                        
+                        const obstacleLeft = obstacle.x;
+                        const obstacleRight = obstacle.x + obstacle.width;
+                        const platformLeft = platform.x;
+                        const platformRight = platform.x + platform.width;
+                        
+                        if (Math.abs(obstacleBottom - platformTop) <= 5) {
+                            if (obstacleRight > platformLeft && obstacleLeft < platformRight) {
+                                isValid = true;
+                                bestPlatform = platform;
+                                break;
+                            }
+                        }
+                    }
+                    
+                    if (isValid && bestPlatform) {
+                        const adjustedObstacle = {...obstacle};
+                        
+                        const platformLeft = bestPlatform.x;
+                        const platformRight = bestPlatform.x + bestPlatform.width;
+                        
+                        if (adjustedObstacle.x < platformLeft) {
+                            adjustedObstacle.x = platformLeft + 5;
+                        }
+                        if (adjustedObstacle.x + adjustedObstacle.width > platformRight) {
+                            adjustedObstacle.x = platformRight - adjustedObstacle.width - 5;
+                        }
+                        
+                        adjustedObstacle.y = bestPlatform.y - adjustedObstacle.height;
+                        
+                        validObstacles.push(adjustedObstacle);
+                    }
+                }
+                
+                return validObstacles;
             }
             
             getPlatformForEnemy(enemy) {
